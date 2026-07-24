@@ -16,50 +16,56 @@
     /* legacy inline headers hide -> sirf naya ek header dikhe (JS error se bachne ke liye remove nahi, hide) */
     nav.nav:not(.ct-nav), nav.nav-menu, nav.nav-links, header.nav:not(.ct-nav), nav[classname="nav"], aside.sidebar { display: none !important; }
     .ct-nav, .ct-nav *, .ct-nav *::before, .ct-nav *::after { box-sizing: border-box; }
+    /* Floating pill header (Sarvam-style): centered, rounded, glassy */
     .ct-nav {
-        position: sticky; top: 0; left: 0; right: 0; width: 100%;
+        position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+        width: calc(100% - 40px); max-width: 1240px;
         display: flex; align-items: center; justify-content: flex-start;
-        padding: 0 40px; height: 88px; z-index: 1000;
-        background: rgba(255, 255, 255, 0.9);
-        -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-        border-bottom: 1px solid rgba(13, 18, 36, 0.07);
+        padding: 8px 12px 8px 22px; height: 64px; z-index: 1000;
+        background: rgba(255, 255, 255, 0.62);
+        -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%);
+        border: 1px solid rgba(255, 255, 255, 0.75);
+        border-radius: 999px;
+        box-shadow: 0 10px 34px rgba(31, 38, 90, 0.10);
         font-family: 'Plus Jakarta Sans', sans-serif;
     }
     .ct-nav .navLogo { display: flex; gap: 12px; align-items: center; }
-    .ct-nav .logoImage { height: 150px; width: auto; object-fit: contain; }
-    .ct-nav .navLinks { display: flex; gap: 34px; list-style: none; margin: 0 0 0 44px; padding: 0; align-items: center; }
+    .ct-nav .logoImage { height: 116px; width: auto; object-fit: contain; }
+    .ct-nav .navLinks { display: flex; gap: 6px; list-style: none; margin: 0 0 0 28px; padding: 0; align-items: center; }
     .ct-nav .navLinks > li > a {
-        font-size: 15.5px; font-weight: 600; letter-spacing: .1px;
+        font-size: 14px; font-weight: 600; letter-spacing: .1px;
         color: #1f2540; text-decoration: none; cursor: pointer; white-space: nowrap;
-        display: inline-flex; align-items: center; gap: 5px; transition: color .2s ease;
+        display: inline-flex; align-items: center; gap: 5px;
+        padding: 9px 15px; border-radius: 999px;
+        transition: color .2s ease, background .2s ease;
     }
-    .ct-nav .navLinks > li > a:hover { color: #5b4bff; }
-    .ct-nav .navLinks > li > a:hover .caret { stroke: #5b4bff; }
+    .ct-nav .navLinks > li > a:hover { color: #8b45dc; background: rgba(26,26,46,.05); }
+    .ct-nav .navLinks > li > a:hover .caret { stroke: #8b45dc; }
     .ct-nav .navActions { display: flex; align-items: center; gap: 14px; margin-left: auto; }
     .ct-nav .navCta {
-        font-size: 14px; font-weight: 700; letter-spacing: .2px; color: #fff;
-        background: linear-gradient(135deg, #5b4bff 0%, #8b5cf6 55%, #06b6d4 120%);
-        padding: 12px 24px; border-radius: 999px; text-decoration: none; white-space: nowrap;
-        box-shadow: 0 16px 34px -16px rgba(91,75,255,.8); transition: transform .2s ease, box-shadow .2s ease;
+        font-size: 13.5px; font-weight: 700; letter-spacing: .2px; color: #fff;
+        background: linear-gradient(120deg, #fb3d64, #d440ad 40%, #8b45dc 72%, #4f61fb);
+        padding: 11px 22px; border-radius: 999px; text-decoration: none; white-space: nowrap;
+        box-shadow: 0 8px 22px -8px rgba(139,69,220,.75); transition: transform .2s ease, box-shadow .2s ease;
     }
-    .ct-nav .navCta:hover { transform: translateY(-2px); box-shadow: 0 22px 44px -16px rgba(91,75,255,.9); }
+    .ct-nav .navCta:hover { transform: translateY(-2px); box-shadow: 0 14px 30px -10px rgba(139,69,220,.85); }
 
     /* mega */
     .ct-nav .nav-item { position: static; }
     .ct-nav .navLinks .caret { margin-left: 3px; display: inline-block; stroke: #6b7290; transition: transform .28s ease, stroke .2s ease; }
-    .ct-nav .nav-item.active-mega > a .caret { transform: rotate(180deg); stroke: #5b4bff; }
-    .ct-nav .nav-item.active-mega > a { color: #5b4bff; }
+    .ct-nav .nav-item.active-mega > a .caret { transform: rotate(180deg); stroke: #8b45dc; }
+    .ct-nav .nav-item.active-mega > a { color: #8b45dc; }
     .ct-nav .mega {
-        position: absolute; top: 100%; left: 0; right: 0;
+        position: absolute; top: calc(100% + 12px); left: 0; right: 0;
         background: #ffffff;
         -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
         box-shadow: 0 36px 70px -24px rgba(13,18,36,.28);
-        border-top: 1px solid rgba(13,18,36,.06); border-bottom: 1px solid rgba(13,18,36,.06);
-        border-radius: 0 0 22px 22px;
+        border: 1px solid rgba(13,18,36,.06);
+        border-radius: 22px;
         opacity: 0; visibility: hidden; transform: translateY(8px);
         transition: opacity .25s ease, transform .25s ease, visibility .25s; z-index: 49;
     }
-    .ct-nav .mega::before { content:""; position:absolute; top:0; left:0; right:0; height:3px; background: linear-gradient(90deg,#5b4bff,#8b5cf6,#06b6d4); }
+    .ct-nav .mega::before { content:""; position:absolute; top:0; left:24px; right:24px; height:2px; border-radius:2px; background: linear-gradient(90deg,#fb3d64,#d440ad,#8b45dc,#4f61fb); }
     .ct-nav .mega.open { opacity: 1; visibility: visible; transform: translateY(0); }
     .ct-nav .mega-inner { max-width: 1200px; margin: 0 auto; display: flex; gap: 40px; padding: 34px 48px; }
     .ct-nav .mega-cols { display: flex; gap: 56px; flex: 1; }
@@ -68,10 +74,10 @@
     .ct-nav .mega-link { text-decoration: none; display: flex; flex-direction: column; gap: 3px; }
     .ct-nav .mega-link strong { font-size: 15.5px; font-weight: 700; color: #11162a; transition: color .2s ease; }
     .ct-nav .mega-link span { font-size: 12.5px; color: #6b7185; }
-    .ct-nav .mega-link:hover strong { color: #5b4bff; }
+    .ct-nav .mega-link:hover strong { color: #8b45dc; }
     .ct-nav .mega-feature {
         width: 290px; flex-shrink: 0; border-radius: 18px; padding: 28px;
-        background: linear-gradient(150deg, #5b4bff, #8b5cf6 55%, #06b6d4); color: #fff;
+        background: linear-gradient(150deg, #fb3d64, #8b45dc 60%, #4f61fb); color: #fff;
         display: flex; flex-direction: column; align-items: flex-start; gap: 12px; position: relative; overflow: hidden;
     }
     .ct-nav .mega-feature-img { position: absolute; right: -14px; bottom: -14px; width: 120px; opacity: .9; pointer-events: none; }

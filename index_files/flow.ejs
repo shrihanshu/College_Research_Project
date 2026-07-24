@@ -9,10 +9,10 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         :root {
-            --bg: #f8fafc;
+            --bg: #f4f2f7;
             --surface: #ffffff;
-            --cyan: #0ea5e9;
-            --emerald: #10b981;
+            --cyan: #8b45dc;   /* brand purple (was sky) */
+            --emerald: #4f61fb; /* brand blue (was emerald) */
             --text: #334155;
             --muted: #64748b;
             --border-dormant: #cbd5e1;
@@ -53,21 +53,65 @@
         }
 
         body {
-            background: linear-gradient(to bottom, #000000 0%, #1e293b 45%, #cbd5e1 85%, #f8fafc 100%);
+            background:
+                radial-gradient(80% 55% at 50% 0%, rgba(251, 61, 100, 0.10) 0%, rgba(251, 61, 100, 0) 55%),
+                radial-gradient(70% 50% at 50% 0%, rgba(139, 69, 220, 0.10) 0%, rgba(139, 69, 220, 0) 60%),
+                linear-gradient(180deg, #f8eff9 0%, #f1f0fb 50%, #f4f2f7 100%);
             color: var(--text);
             font-family: 'Plus Jakarta Sans', sans-serif;
             position: relative;
         }
 
-        /* Subtle Cyber Tech Grid matching branding theme */
+        /* Subtle tech grid */
         body::before {
             content: '';
             position: fixed;
             inset: 0;
-            background-image: radial-gradient(rgba(148, 163, 184, 0.15) 1px, transparent 1px);
-            background-size: 24px 24px;
+            background-image: radial-gradient(rgba(139, 69, 220, 0.10) 1px, transparent 1px);
+            background-size: 26px 26px;
             pointer-events: none;
             z-index: 0;
+        }
+
+        /* Section heading (fills the top so the band never reads as blank) */
+        .flow-header {
+            text-align: center;
+            padding: 46px 24px 6px;
+            position: relative;
+            z-index: 10;
+        }
+        .flow-eyebrow {
+            font-size: 12.5px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #7a3fd0;
+        }
+        .flow-title {
+            font-family: 'Fraunces', serif !important;
+            font-size: clamp(26px, 3.6vw, 44px);
+            font-weight: 500;
+            letter-spacing: -0.8px;
+            color: #1a1a2e;
+            margin: 10px 0 8px;
+            line-height: 1.05;
+        }
+        .flow-title .accent {
+            color: transparent;
+            background: linear-gradient(120deg, #fb3d64, #8b45dc 65%, #4f61fb);
+            -webkit-background-clip: text;
+            background-clip: text;
+            font-style: italic;
+            display: inline-block;
+            padding: 0.04em 0.16em;
+            margin: -0.04em -0.1em;
+        }
+        .flow-sub {
+            font-size: 15px;
+            color: #5b6178;
+            line-height: 1.55;
+            max-width: 62ch;
+            margin: 0 auto;
         }
 
         /* Connection lines styling */
@@ -177,7 +221,7 @@
             }
         }
     </style>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&display=swap" rel="stylesheet">
     <style>
         body, h1, h2, h3, h4, h5, h6, p, a, span, li, ul, ol, button, input, textarea, select, label, strong, em, blockquote, small, th, td, figcaption {
             font-family: 'Plus Jakarta Sans', sans-serif !important;
@@ -208,10 +252,10 @@
                 <path d="M 0 0 L 10 5 L 0 10 z" fill="#cbd5e1" />
             </marker>
             <marker id="arrow-active" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 0 L 10 5 L 0 10 z" fill="#0ea5e9" />
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#8b45dc" />
             </marker>
             <marker id="arrow-emerald" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 0 L 10 5 L 0 10 z" fill="#10b981" />
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#4f61fb" />
             </marker>
         </defs>
     </svg>
@@ -220,6 +264,13 @@
     <!-- DESKTOP SCREEN-FIT FLOW CHART VIEW                      -->
     <!-- ======================================================= -->
     <div class="desktop-view flex-col h-full relative z-10 w-full">
+
+        <!-- Section heading -->
+        <div class="flow-header">
+            <div class="flow-eyebrow">How we work</div>
+            <h2 class="flow-title">One pipeline, <span class="accent">every stage covered</span></h2>
+            <p class="flow-sub">From the first manual test to autonomous AI automation and live production &mdash; QA, cloud, and DevOps connected in one continuous workflow. Hover any stage to see what's inside.</p>
+        </div>
 
         <!-- Grid Workspace (5 Columns Layout - Stretched to Full Screen) -->
         <div id="pipeline-container" class="flex-1 grid grid-cols-5 gap-x-6 w-full max-w-full px-12 mx-auto relative items-center py-6 justify-items-center">
@@ -259,21 +310,21 @@
             <!-- Column 1: Manual Testing -->
             <div id="node-stage1" data-paths="path-1-2" class="flow-node group relative justify-self-center z-10 cursor-pointer transition-all duration-300 hover:scale-[1.03] select-none text-center">
                 <!-- Image Node -->
-                <img src="../images/Manual Testing.webp" class="w-[260px] h-[173px] object-contain bg-black rounded-2xl border-3 border-sky-400 shadow-sm transition-all duration-300 group-hover:border-sky-500 group-hover:shadow-[0_0_15px_rgba(14,165,233,0.35)]" alt="Manual Testing">
+                <img src="../images/Manual Testing.webp" class="w-[260px] h-[173px] object-contain bg-black rounded-2xl border-3 border-[#b57be6] shadow-sm transition-all duration-300 group-hover:border-[#8b45dc] group-hover:shadow-[0_0_15px_rgba(139,69,220,0.35)]" alt="Manual Testing">
 
                 <!-- Cloud Card 1 (BOTTOM) -->
-                <div id="stage1-bottom" class="bg-white/95 border border-sky-200/50 shadow-lg rounded-[28px] absolute top-[130%] left-1/2 -translate-x-1/2 w-[170px] h-[85px] p-3 text-left flex flex-col justify-center text-slate-800 opacity-0 -translate-y-3 pointer-events-none transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto">
-                    <h4 class="text-[10px] font-extrabold uppercase tracking-wider text-sky-600 mb-0.5">Functional</h4>
+                <div id="stage1-bottom" class="bg-white/95 border border-[#e7d8f8] shadow-lg rounded-[28px] absolute top-[130%] left-1/2 -translate-x-1/2 w-[170px] h-[85px] p-3 text-left flex flex-col justify-center text-slate-800 opacity-0 -translate-y-3 pointer-events-none transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto">
+                    <h4 class="text-[10px] font-extrabold uppercase tracking-wider text-[#7a3fd0] mb-0.5">Functional</h4>
                     <p class="text-[9px] text-slate-600 leading-normal">Sanity, Smoke Checks &amp; End-to-End User Journeys.</p>
                 </div>
                 <!-- Cloud Card 2 (TOP-RIGHT) -->
-                <div id="stage1-top-right" class="bg-white/95 border border-sky-200/50 shadow-lg rounded-[28px] absolute bottom-[130%] left-[130%] w-[170px] h-[85px] p-3 text-left flex flex-col justify-center text-slate-800 opacity-0 translate-y-3 -translate-x-3 pointer-events-none transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0 group-hover:translate-x-0 group-hover:pointer-events-auto">
-                    <h4 class="text-[10px] font-extrabold uppercase tracking-wider text-sky-600 mb-0.5">Performance</h4>
+                <div id="stage1-top-right" class="bg-white/95 border border-[#e7d8f8] shadow-lg rounded-[28px] absolute bottom-[130%] left-[130%] w-[170px] h-[85px] p-3 text-left flex flex-col justify-center text-slate-800 opacity-0 translate-y-3 -translate-x-3 pointer-events-none transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0 group-hover:translate-x-0 group-hover:pointer-events-auto">
+                    <h4 class="text-[10px] font-extrabold uppercase tracking-wider text-[#7a3fd0] mb-0.5">Performance</h4>
                     <p class="text-[9px] text-slate-600 leading-normal">High Load, Stress Limits &amp; Spike Audits.</p>
                 </div>
                 <!-- Cloud Card 3 (BOTTOM-RIGHT) -->
-                <div id="stage1-bottom-right" class="bg-white/95 border border-sky-200/50 shadow-lg rounded-[28px] absolute top-[130%] left-[130%] w-[170px] h-[85px] p-3 text-left flex flex-col justify-center text-slate-800 opacity-0 -translate-y-3 -translate-x-3 pointer-events-none transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0 group-hover:translate-x-0 group-hover:pointer-events-auto">
-                    <h4 class="text-[10px] font-extrabold uppercase tracking-wider text-sky-600 mb-0.5">Non-Functional</h4>
+                <div id="stage1-bottom-right" class="bg-white/95 border border-[#e7d8f8] shadow-lg rounded-[28px] absolute top-[130%] left-[130%] w-[170px] h-[85px] p-3 text-left flex flex-col justify-center text-slate-800 opacity-0 -translate-y-3 -translate-x-3 pointer-events-none transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0 group-hover:translate-x-0 group-hover:pointer-events-auto">
+                    <h4 class="text-[10px] font-extrabold uppercase tracking-wider text-[#7a3fd0] mb-0.5">Non-Functional</h4>
                     <p class="text-[9px] text-slate-600 leading-normal">Exploratory Bug Hunting &amp; Compatibility.</p>
                 </div>
             </div>
@@ -281,21 +332,21 @@
             <!-- Column 2: Cloud Services -->
             <div id="node-stage2" data-paths="path-1-2,path-2-3" class="flow-node group relative justify-self-center z-10 cursor-pointer transition-all duration-300 hover:scale-[1.03] select-none text-center">
                 <!-- Image Node -->
-                <img src="../images/Cloud Services.webp" class="w-[260px] h-[173px] object-contain bg-black rounded-2xl border-3 border-sky-400 shadow-sm transition-all duration-300 group-hover:border-sky-500 group-hover:shadow-[0_0_15px_rgba(14,165,233,0.35)]" alt="Cloud Services">
+                <img src="../images/Cloud Services.webp" class="w-[260px] h-[173px] object-contain bg-black rounded-2xl border-3 border-[#b57be6] shadow-sm transition-all duration-300 group-hover:border-[#8b45dc] group-hover:shadow-[0_0_15px_rgba(139,69,220,0.35)]" alt="Cloud Services">
 
                 <!-- Cloud Card 1 (TOP-LEFT) -->
-                <div id="stage2-top-left" class="bg-white/95 border border-sky-200/50 shadow-lg rounded-[28px] absolute bottom-[130%] right-[130%] w-[170px] h-[85px] p-3 text-left flex flex-col justify-center text-slate-800 opacity-0 translate-y-3 translate-x-3 pointer-events-none transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0 group-hover:translate-x-0 group-hover:pointer-events-auto">
-                    <h4 class="text-[10px] font-extrabold uppercase tracking-wider text-sky-600 mb-0.5">Multi-Cloud</h4>
+                <div id="stage2-top-left" class="bg-white/95 border border-[#e7d8f8] shadow-lg rounded-[28px] absolute bottom-[130%] right-[130%] w-[170px] h-[85px] p-3 text-left flex flex-col justify-center text-slate-800 opacity-0 translate-y-3 translate-x-3 pointer-events-none transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0 group-hover:translate-x-0 group-hover:pointer-events-auto">
+                    <h4 class="text-[10px] font-extrabold uppercase tracking-wider text-[#7a3fd0] mb-0.5">Multi-Cloud</h4>
                     <p class="text-[9px] text-slate-600 leading-normal">AWS, Azure &amp; GCP node configurations.</p>
                 </div>
                 <!-- Cloud Card 2 (TOP-RIGHT) -->
-                <div id="stage2-top-right" class="bg-white/95 border border-sky-200/50 shadow-lg rounded-[28px] absolute bottom-[130%] left-[130%] w-[170px] h-[85px] p-3 text-left flex flex-col justify-center text-slate-800 opacity-0 translate-y-3 -translate-x-3 pointer-events-none transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0 group-hover:translate-x-0 group-hover:pointer-events-auto">
-                    <h4 class="text-[10px] font-extrabold uppercase tracking-wider text-sky-600 mb-0.5">Migration</h4>
+                <div id="stage2-top-right" class="bg-white/95 border border-[#e7d8f8] shadow-lg rounded-[28px] absolute bottom-[130%] left-[130%] w-[170px] h-[85px] p-3 text-left flex flex-col justify-center text-slate-800 opacity-0 translate-y-3 -translate-x-3 pointer-events-none transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0 group-hover:translate-x-0 group-hover:pointer-events-auto">
+                    <h4 class="text-[10px] font-extrabold uppercase tracking-wider text-[#7a3fd0] mb-0.5">Migration</h4>
                     <p class="text-[9px] text-slate-600 leading-normal">Zero-downtime database &amp; server migrations.</p>
                 </div>
                 <!-- Cloud Card 3 (BOTTOM) -->
-                <div id="stage2-bottom" class="bg-white/95 border border-sky-200/50 shadow-lg rounded-[28px] absolute top-[130%] left-1/2 -translate-x-1/2 w-[170px] h-[85px] p-3 text-left flex flex-col justify-center text-slate-800 opacity-0 -translate-y-3 pointer-events-none transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto">
-                    <h4 class="text-[10px] font-extrabold uppercase tracking-wider text-sky-600 mb-0.5">Governance</h4>
+                <div id="stage2-bottom" class="bg-white/95 border border-[#e7d8f8] shadow-lg rounded-[28px] absolute top-[130%] left-1/2 -translate-x-1/2 w-[170px] h-[85px] p-3 text-left flex flex-col justify-center text-slate-800 opacity-0 -translate-y-3 pointer-events-none transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto">
+                    <h4 class="text-[10px] font-extrabold uppercase tracking-wider text-[#7a3fd0] mb-0.5">Governance</h4>
                     <p class="text-[9px] text-slate-600 leading-normal">IAM role access gates &amp; cost audits.</p>
                 </div>
             </div>
@@ -303,21 +354,21 @@
             <!-- Column 3: DevOps Engine -->
             <div id="node-stage3" data-paths="path-2-3,path-3-4" class="flow-node group relative justify-self-center z-10 cursor-pointer transition-all duration-300 hover:scale-[1.03] select-none text-center">
                 <!-- Image Node -->
-                <img src="../images/Dev Ops.webp" class="w-[260px] h-[173px] object-contain bg-black rounded-2xl border-3 border-sky-400 shadow-sm transition-all duration-300 group-hover:border-sky-500 group-hover:shadow-[0_0_15px_rgba(14,165,233,0.35)]" alt="DevOps">
+                <img src="../images/Dev Ops.webp" class="w-[260px] h-[173px] object-contain bg-black rounded-2xl border-3 border-[#b57be6] shadow-sm transition-all duration-300 group-hover:border-[#8b45dc] group-hover:shadow-[0_0_15px_rgba(139,69,220,0.35)]" alt="DevOps">
 
                 <!-- Cloud Card 1 (TOP-LEFT) -->
-                <div id="stage3-top-left" class="bg-white/95 border border-sky-200/50 shadow-lg rounded-[28px] absolute bottom-[130%] right-[130%] w-[170px] h-[85px] p-3 text-left flex flex-col justify-center text-slate-800 opacity-0 translate-y-3 translate-x-3 pointer-events-none transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0 group-hover:translate-x-0 group-hover:pointer-events-auto">
-                    <h4 class="text-[10px] font-extrabold uppercase tracking-wider text-sky-600 mb-0.5">Kubernetes</h4>
+                <div id="stage3-top-left" class="bg-white/95 border border-[#e7d8f8] shadow-lg rounded-[28px] absolute bottom-[130%] right-[130%] w-[170px] h-[85px] p-3 text-left flex flex-col justify-center text-slate-800 opacity-0 translate-y-3 translate-x-3 pointer-events-none transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0 group-hover:translate-x-0 group-hover:pointer-events-auto">
+                    <h4 class="text-[10px] font-extrabold uppercase tracking-wider text-[#7a3fd0] mb-0.5">Kubernetes</h4>
                     <p class="text-[9px] text-slate-600 leading-normal">Container service mesh routing &amp; scaling.</p>
                 </div>
                 <!-- Cloud Card 2 (TOP-RIGHT) -->
-                <div id="stage3-top-right" class="bg-white/95 border border-sky-200/50 shadow-lg rounded-[28px] absolute bottom-[130%] left-[130%] w-[170px] h-[85px] p-3 text-left flex flex-col justify-center text-slate-800 opacity-0 translate-y-3 -translate-x-3 pointer-events-none transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0 group-hover:translate-x-0 group-hover:pointer-events-auto">
-                    <h4 class="text-[10px] font-extrabold uppercase tracking-wider text-sky-600 mb-0.5">GitOps CI/CD</h4>
+                <div id="stage3-top-right" class="bg-white/95 border border-[#e7d8f8] shadow-lg rounded-[28px] absolute bottom-[130%] left-[130%] w-[170px] h-[85px] p-3 text-left flex flex-col justify-center text-slate-800 opacity-0 translate-y-3 -translate-x-3 pointer-events-none transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0 group-hover:translate-x-0 group-hover:pointer-events-auto">
+                    <h4 class="text-[10px] font-extrabold uppercase tracking-wider text-[#7a3fd0] mb-0.5">GitOps CI/CD</h4>
                     <p class="text-[9px] text-slate-600 leading-normal">Automated deployments &amp; Terraform.</p>
                 </div>
                 <!-- Cloud Card 3 (BOTTOM) -->
-                <div id="stage3-bottom" class="bg-white/95 border border-sky-200/50 shadow-lg rounded-[28px] absolute top-[130%] left-1/2 -translate-x-1/2 w-[170px] h-[85px] p-3 text-left flex flex-col justify-center text-slate-800 opacity-0 -translate-y-3 pointer-events-none transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto">
-                    <h4 class="text-[10px] font-extrabold uppercase tracking-wider text-sky-600 mb-0.5">Telemetry</h4>
+                <div id="stage3-bottom" class="bg-white/95 border border-[#e7d8f8] shadow-lg rounded-[28px] absolute top-[130%] left-1/2 -translate-x-1/2 w-[170px] h-[85px] p-3 text-left flex flex-col justify-center text-slate-800 opacity-0 -translate-y-3 pointer-events-none transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto">
+                    <h4 class="text-[10px] font-extrabold uppercase tracking-wider text-[#7a3fd0] mb-0.5">Telemetry</h4>
                     <p class="text-[9px] text-slate-600 leading-normal">Prometheus live alerts &amp; Jaeger tracing.</p>
                 </div>
             </div>
@@ -325,21 +376,21 @@
             <!-- Column 4: AI Automation -->
             <div id="node-stage4" data-paths="path-3-4,path-4-5" class="flow-node group relative justify-self-center z-10 cursor-pointer transition-all duration-300 hover:scale-[1.03] select-none text-center">
                 <!-- Image Node -->
-                <img src="../images/Ai Automation.webp" class="w-[260px] h-[173px] object-contain bg-black rounded-2xl border-3 border-sky-400 shadow-sm transition-all duration-300 group-hover:border-sky-500 group-hover:shadow-[0_0_15px_rgba(14,165,233,0.35)]" alt="AI Automation">
+                <img src="../images/Ai Automation.webp" class="w-[260px] h-[173px] object-contain bg-black rounded-2xl border-3 border-[#b57be6] shadow-sm transition-all duration-300 group-hover:border-[#8b45dc] group-hover:shadow-[0_0_15px_rgba(139,69,220,0.35)]" alt="AI Automation">
 
                 <!-- Cloud Card 1 (TOP-LEFT) -->
-                <div id="stage4-top-left" class="bg-white/95 border border-sky-200/50 shadow-lg rounded-[28px] absolute bottom-[130%] right-[130%] w-[170px] h-[85px] p-3 text-left flex flex-col justify-center text-slate-800 opacity-0 translate-y-3 translate-x-3 pointer-events-none transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0 group-hover:translate-x-0 group-hover:pointer-events-auto">
-                    <h4 class="text-[10px] font-extrabold uppercase tracking-wider text-sky-600 mb-0.5">Autonomous</h4>
+                <div id="stage4-top-left" class="bg-white/95 border border-[#e7d8f8] shadow-lg rounded-[28px] absolute bottom-[130%] right-[130%] w-[170px] h-[85px] p-3 text-left flex flex-col justify-center text-slate-800 opacity-0 translate-y-3 translate-x-3 pointer-events-none transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0 group-hover:translate-x-0 group-hover:pointer-events-auto">
+                    <h4 class="text-[10px] font-extrabold uppercase tracking-wider text-[#7a3fd0] mb-0.5">Autonomous</h4>
                     <p class="text-[9px] text-slate-600 leading-normal">Self-healing locators &amp; Playwright grids.</p>
                 </div>
                 <!-- Cloud Card 2 (TOP-RIGHT) -->
-                <div id="stage4-top-right" class="bg-white/95 border border-sky-200/50 shadow-lg rounded-[28px] absolute bottom-[130%] left-[130%] w-[170px] h-[85px] p-3 text-left flex flex-col justify-center text-slate-800 opacity-0 translate-y-3 -translate-x-3 pointer-events-none transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0 group-hover:translate-x-0 group-hover:pointer-events-auto">
-                    <h4 class="text-[10px] font-extrabold uppercase tracking-wider text-sky-600 mb-0.5">APIs &amp; Security</h4>
+                <div id="stage4-top-right" class="bg-white/95 border border-[#e7d8f8] shadow-lg rounded-[28px] absolute bottom-[130%] left-[130%] w-[170px] h-[85px] p-3 text-left flex flex-col justify-center text-slate-800 opacity-0 translate-y-3 -translate-x-3 pointer-events-none transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0 group-hover:translate-x-0 group-hover:pointer-events-auto">
+                    <h4 class="text-[10px] font-extrabold uppercase tracking-wider text-[#7a3fd0] mb-0.5">APIs &amp; Security</h4>
                     <p class="text-[9px] text-slate-600 leading-normal">RestAssured automation &amp; OWASP scans.</p>
                 </div>
                 <!-- Cloud Card 3 (BOTTOM-LEFT) -->
-                <div id="stage4-bottom-left" class="bg-white/95 border border-sky-200/50 shadow-lg rounded-[28px] absolute top-[130%] right-[130%] w-[170px] h-[85px] p-3 text-left flex flex-col justify-center text-slate-800 opacity-0 -translate-y-3 translate-x-3 pointer-events-none transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0 group-hover:translate-x-0 group-hover:pointer-events-auto">
-                    <h4 class="text-[10px] font-extrabold uppercase tracking-wider text-sky-600 mb-0.5">AI Reports</h4>
+                <div id="stage4-bottom-left" class="bg-white/95 border border-[#e7d8f8] shadow-lg rounded-[28px] absolute top-[130%] right-[130%] w-[170px] h-[85px] p-3 text-left flex flex-col justify-center text-slate-800 opacity-0 -translate-y-3 translate-x-3 pointer-events-none transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0 group-hover:translate-x-0 group-hover:pointer-events-auto">
+                    <h4 class="text-[10px] font-extrabold uppercase tracking-wider text-[#7a3fd0] mb-0.5">AI Reports</h4>
                     <p class="text-[9px] text-slate-600 leading-normal">AI bug categorization &amp; dashboard overlays.</p>
                 </div>
             </div>
@@ -348,22 +399,22 @@
             <div id="node-stage5" data-paths="path-4-5" class="flow-node group relative justify-self-center z-10 cursor-pointer transition-all duration-300 hover:scale-[1.03] select-none w-[260px] h-[173px]">
 
                 <!-- Center CROSSTECCH Logo Card -->
-                <div class="w-full h-full rounded-2xl border-3 border-emerald-400 overflow-hidden bg-white shadow-sm transition-all duration-300 group-hover:border-emerald-500 group-hover:shadow-[0_0_15px_rgba(16,185,129,0.35)] flex flex-col justify-between p-3">
+                <div class="w-full h-full rounded-2xl border-3 border-[#9aa6fb] overflow-hidden bg-white shadow-sm transition-all duration-300 group-hover:border-[#4f61fb] group-hover:shadow-[0_0_15px_rgba(79,97,251,0.35)] flex flex-col justify-between p-3">
                     <div class="flex-1 flex items-center justify-center p-2">
                         <img src="../images/CROSSTECH.webp" class="max-w-full max-h-full object-contain select-none" alt="CROSSTECCH">
                     </div>
-                    <div class="text-center font-extrabold text-[9px] text-emerald-600 uppercase tracking-widest border-t border-slate-100 pt-2">
+                    <div class="text-center font-extrabold text-[9px] text-[#4f61fb] uppercase tracking-widest border-t border-slate-100 pt-2">
                         Our Products
                     </div>
                 </div>
 
                 <!-- Top Branch Product Card (Prompt Bug Finder) -->
-                <div id="top-product-card" class="absolute bottom-[130%] left-1/2 -translate-x-1/2 w-[260px] h-[173px] rounded-2xl border-2 border-emerald-400 overflow-hidden bg-black shadow-lg opacity-0 translate-y-4 pointer-events-none transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto">
+                <div id="top-product-card" class="absolute bottom-[130%] left-1/2 -translate-x-1/2 w-[260px] h-[173px] rounded-2xl border-2 border-[#9aa6fb] overflow-hidden bg-black shadow-lg opacity-0 translate-y-4 pointer-events-none transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto">
                     <img src="../images/Prompt Bug Finder.webp" class="w-full h-full object-contain bg-black select-none" alt="Prompt Bug Finder">
                 </div>
 
                 <!-- Bottom Branch Product Card (Blog Craft AI) -->
-                <div id="bottom-product-card" class="absolute top-[130%] left-1/2 -translate-x-1/2 w-[260px] h-[173px] rounded-2xl border-2 border-emerald-400 overflow-hidden bg-black shadow-lg opacity-0 -translate-y-4 pointer-events-none transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto">
+                <div id="bottom-product-card" class="absolute top-[130%] left-1/2 -translate-x-1/2 w-[260px] h-[173px] rounded-2xl border-2 border-[#9aa6fb] overflow-hidden bg-black shadow-lg opacity-0 -translate-y-4 pointer-events-none transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto">
                     <img src="../images/Blog Craft Ai.webp" class="w-full h-full object-contain bg-black select-none" alt="Blog Craft AI">
                 </div>
 
