@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <%- include('partials/blog-meta', {
+        title: 'Blog | CrossTecch — Engineering notes on QA, AI testing and DevOps',
+        shareTitle: 'CrossTecch Blog',
+        description: 'Field notes from the CrossTecch engineering team on test automation, AI in QA, CI/CD economics and the tooling decisions behind them.',
+        url: site.origin + '/blog',
+        type: 'website',
+        schema: {
+            '@context': 'https://schema.org',
+            '@type': 'Blog',
+            name: 'CrossTecch Blog',
+            url: site.origin + '/blog',
+            description: 'Engineering notes on QA, AI testing, CI/CD and DevOps.',
+            publisher: { '@type': 'Organization', name: 'CrossTecch', url: site.origin },
+            blogPost: posts.map(function (p) {
+                return {
+                    '@type': 'BlogPosting',
+                    headline: p.title,
+                    url: site.origin + '/blog/' + p.slug,
+                    datePublished: p.date,
+                    author: { '@type': 'Person', name: p.author }
+                };
+            })
+        }
+    }) %>
+    <%- include('partials/blog-css') %>
+
+    <style>
+        /* ---------- Masthead ---------- */
+        .mast { text-align: center; padding: 8px 0 56px; }
+        .mast h1 {
+            margin-top: 22px; font-size: clamp(40px, 6vw, 68px); font-weight: 800;
+            line-height: 1.06; letter-spacing: -2px;
+        }
+        .mast p {
+            margin: 20px auto 0; max-width: 56ch; font-size: 17px;
+            line-height: 1.65; color: var(--muted);
+        }
+
+        /* ---------- Featured ---------- */
+        .feat {
+            display: grid; grid-template-columns: 1.05fr 1fr; gap: 0;
+            background: var(--surface); border: 1px solid var(--line);
+            border-radius: var(--radius-lg); overflow: hidden;
+            box-shadow: var(--shadow-lg); text-decoration: none;
+            transition: transform .35s cubic-bezier(.16,1,.3,1), box-shadow .35s ease;
+        }
+        .feat:hover { transform: translateY(-4px); box-shadow: 0 2px 4px rgba(17,22,42,.04), 0 34px 70px -28px rgba(17,22,42,.3); }
+        .feat:hover .cover img { transform: scale(1.04); }
+        /* Title-card artwork is ~16:9. Give the column that ratio and
+           centre it in the row so the card is shown whole, rather than
+           stretched to the (taller) text column and letterboxed. */
+        .feat .cover { aspect-ratio: 16 / 9; align-self: center; }
+        .feat__body { padding: clamp(26px, 3.4vw, 46px); display: flex; flex-direction: column; justify-content: center; }
+        .feat__tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+        .feat__badge {
+            font-size: 11px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase;
+            color: #fff; background: var(--grad); padding: 5px 12px; border-radius: 999px;
+        }
+        .feat h2 {
+            font-size: clamp(24px, 2.6vw, 34px); font-weight: 800;
+            line-height: 1.2; letter-spacing: -.7px;
+        }
+        .feat p { margin-top: 14px; font-size: 15.5px; line-height: 1.68; color: var(--muted); }
+        .feat__meta { margin-top: 26px; }
+        @media (max-width: 900px) {
+            .feat { grid-template-columns: 1fr; }
+            /* Stacked: width is fixed by the column, so aspect-ratio can
+               drive the height again. */
+            .feat .cover { min-height: 0; aspect-ratio: 16 / 9; }
+        }
+
+        /* ---------- Controls ---------- */
+        .controls {
+            position: sticky; top: 96px; z-index: 20; margin: 56px 0 30px;
+            display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+            padding: 14px; border-radius: 999px;
+            background: rgba(255, 255, 255, .72);
+            backdrop-filter: saturate(180%) blur(18px);
+            -webkit-backdrop-filter: saturate(180%) blur(18px);
+            border: 1px solid rgba(255, 255, 255, .8);
+            box-shadow: var(--shadow-sm);
+        }
+        .filters { display: flex; gap: 8px; flex-wrap: wrap; flex: 1; min-width: 0; }
+        .filter {
+            font-family: inherit; font-size: 13px; font-weight: 700; color: var(--muted);
+            background: transparent; border: 1px solid transparent; padding: 8px 15px;
+            border-radius: 999px; cursor: pointer; white-space: nowrap;
+            transition: background .2s ease, color .2s ease;
+        }
+        .filter:hover { background: rgba(26, 26, 46, .05); color: var(--ink); }
+        .filter[aria-pressed="true"] { background: var(--grad); color: #fff; }
+
+        .search { position: relative; flex: none; }
+        .search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); stroke: var(--muted-2); }
+        .search input {
+            font-family: inherit; font-size: 13.5px; color: var(--ink);
+            width: 210px; padding: 10px 16px 10px 38px; border-radius: 999px;
+            border: 1px solid var(--line); background: #fff; transition: border-color .2s ease, width .25s ease;
+        }
+        .search input:focus { outline: none; border-color: var(--accent); width: 250px; }
+        .search input::placeholder { color: var(--muted-2); }
+        @media (max-width: 720px) {
+            .controls { position: static; border-radius: var(--radius); }
+            .search, .search input { width: 100%; }
+        }
+
+        /* ---------- Grid ---------- */
+        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+        @media (max-width: 980px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 640px)  { .grid { grid-template-columns: 1fr; } }
+
+        .card {
+            display: flex; flex-direction: column; text-decoration: none;
+            background: var(--surface); border: 1px solid var(--line);
+            border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-sm);
+            transition: transform .3s cubic-bezier(.16,1,.3,1), box-shadow .3s ease, border-color .3s ease;
+        }
+        .card:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); border-color: rgba(139, 69, 220, .2); }
+        .card:hover .cover img { transform: scale(1.05); }
+        .card .cover { aspect-ratio: 16 / 9; }
+        .card__body { padding: 22px; display: flex; flex-direction: column; flex: 1; }
+        .card h3 {
+            margin: 14px 0 0; font-size: 18.5px; font-weight: 800;
+            line-height: 1.32; letter-spacing: -.4px;
+        }
+        .card:hover h3 { color: var(--accent); }
+        .card p {
+            margin-top: 10px; font-size: 14px; line-height: 1.62; color: var(--muted);
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+        }
+        .card__meta { margin-top: auto; padding-top: 20px; }
+
+        .empty {
+            display: none; text-align: center; padding: 70px 20px;
+            color: var(--muted); font-size: 15px;
+        }
+        .empty.show { display: block; }
+
+        /* ---------- Newsletter ---------- */
+        .cta {
+            margin-top: 72px; position: relative; overflow: hidden;
+            border-radius: var(--radius-lg); padding: clamp(36px, 5vw, 62px);
+            background: var(--grad); color: #fff; text-align: center;
+        }
+        .cta h2 { font-size: clamp(24px, 3vw, 34px); font-weight: 800; letter-spacing: -.7px; }
+        .cta p { margin: 12px auto 0; max-width: 48ch; font-size: 15.5px; line-height: 1.6; opacity: .92; }
+        .cta form { margin: 28px auto 0; display: flex; gap: 10px; max-width: 460px; }
+        .cta input {
+            flex: 1; font-family: inherit; font-size: 14px; padding: 13px 20px;
+            border-radius: 999px; border: 1px solid rgba(255, 255, 255, .45);
+            background: rgba(255, 255, 255, .16); color: #fff;
+        }
+        .cta input::placeholder { color: rgba(255, 255, 255, .7); }
+        .cta input:focus { outline: none; background: rgba(255, 255, 255, .24); border-color: #fff; }
+        .cta button { background: #fff; color: var(--ink); }
+        .cta button:hover { transform: translateY(-2px); }
+        .cta__done { margin-top: 26px; font-size: 15px; font-weight: 700; }
+        @media (max-width: 560px) { .cta form { flex-direction: column; } }
+    </style>
+</head>
+
+<body>
+    <div class="wash"></div>
+
+    <main class="shell page-top">
+
+        <header class="mast rv">
+            <span class="eyebrow">CrossTecch Blog</span>
+            <h1>Engineering notes,<br><span class="grad-text">not marketing copy</span></h1>
+            <p>What we learn shipping test automation, AI-assisted QA and CI/CD pipelines — including the parts that break.</p>
+        </header>
+
+        <% if (featured) { %>
+        <a class="feat rv" href="/blog/<%= featured.slug %>">
+            <div class="cover">
+                <% if (featured.hasImage) { %>
+                    <img src="/images/blog/<%= featured.image %>" alt="<%= featured.imageAlt %>">
+                <% } else { %>
+                    <div class="cover--ph" style="position:absolute;inset:0"><span><%= featured.title %></span></div>
+                <% } %>
+            </div>
+            <div class="feat__body">
+                <div class="feat__tags">
+                    <span class="feat__badge">Latest</span>
+                    <span class="pill"><%= featured.category %></span>
+                </div>
+                <h2><%= featured.title %></h2>
+                <p><%= featured.description %></p>
+                <div class="meta feat__meta">
+                    <span class="avatar"><%= featured.author.charAt(0) %></span>
+                    <span><%= featured.author %></span>
+                    <span class="dot"></span>
+                    <time datetime="<%= featured.date %>"><%= fmtDate(featured.date) %></time>
+                    <span class="dot"></span>
+                    <span><%= featured.readingTime %> read</span>
+                </div>
+            </div>
+        </a>
+        <% } %>
+
+        <% if (posts.length > 1) { %>
+        <div class="controls rv">
+            <div class="filters" role="group" aria-label="Filter posts by topic">
+                <button class="filter" data-tag="all" aria-pressed="true">All</button>
+                <% tags.forEach(function (t) { %>
+                <button class="filter" data-tag="<%= t.slug %>" aria-pressed="false"><%= t.label %></button>
+                <% }); %>
+            </div>
+            <div class="search">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round">
+                    <circle cx="11" cy="11" r="7"></circle>
+                    <path d="m20 20-3.5-3.5"></path>
+                </svg>
+                <input type="search" id="q" placeholder="Search posts" aria-label="Search posts">
+            </div>
+        </div>
+        <% } %>
+
+        <div class="grid" id="grid">
+            <% rest.forEach(function (p) { %>
+            <a class="card rv"
+               href="/blog/<%= p.slug %>"
+               data-tags="<%= p.tags.join(' ') %>"
+               data-text="<%= (p.title + ' ' + p.description + ' ' + p.author + ' ' + p.tagLabels.join(' ')).toLowerCase() %>">
+                <div class="cover">
+                    <% if (p.hasImage) { %>
+                        <img loading="lazy" src="/images/blog/<%= p.image %>" alt="<%= p.imageAlt %>">
+                    <% } else { %>
+                        <div class="cover--ph" style="position:absolute;inset:0"><span><%= p.title %></span></div>
+                    <% } %>
+                </div>
+                <div class="card__body">
+                    <span class="pill" style="align-self:flex-start"><%= p.category %></span>
+                    <h3><%= p.title %></h3>
+                    <p><%= p.description %></p>
+                    <div class="meta card__meta">
+                        <span class="avatar"><%= p.author.charAt(0) %></span>
+                        <span><%= p.author %></span>
+                        <span class="dot"></span>
+                        <time datetime="<%= p.date %>"><%= fmtDate(p.date) %></time>
+                        <span class="dot"></span>
+                        <span><%= p.readingTime %></span>
+                    </div>
+                </div>
+            </a>
+            <% }); %>
+        </div>
+
+        <p class="empty" id="empty">No posts match that. Try another topic or clear the search.</p>
+
+        <section class="cta rv">
+            <h2>New posts, no noise</h2>
+            <p>Occasional engineering write-ups from the CrossTecch team. No drip sequences, unsubscribe whenever.</p>
+            <form id="sub">
+                <input type="email" name="email" placeholder="you@company.com" required aria-label="Email address">
+                <button class="btn" type="submit">Subscribe</button>
+            </form>
+        </section>
+    </main>
+
+    <iframe class="footer-frame" id="footerFrame" src="/Footer.html" title="Footer" scrolling="no"></iframe>
+
+    <script src="/header.js"></script>
+    <script>
+        // Reveal on scroll.
+        (function () {
+            var items = document.querySelectorAll('.rv');
+            if (!('IntersectionObserver' in window)) {
+                items.forEach(function (el) { el.classList.add('in'); });
+                return;
+            }
+            var io = new IntersectionObserver(function (entries) {
+                entries.forEach(function (e) {
+                    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+                });
+            }, { rootMargin: '0px 0px -60px 0px' });
+            items.forEach(function (el) { io.observe(el); });
+        })();
+
+        // Filter + search. Progressive enhancement only - every post is
+        // already in the HTML above, so crawlers and no-JS visitors see
+        // the full list regardless.
+        (function () {
+            var cards = Array.prototype.slice.call(document.querySelectorAll('#grid .card'));
+            var buttons = Array.prototype.slice.call(document.querySelectorAll('.filter'));
+            var search = document.getElementById('q');
+            var empty = document.getElementById('empty');
+            if (!cards.length) return;
+
+            var tag = 'all';
+            var query = '';
+
+            function apply() {
+                var shown = 0;
+                cards.forEach(function (card) {
+                    var matchTag = tag === 'all' || card.dataset.tags.split(' ').indexOf(tag) !== -1;
+                    var matchQuery = !query || card.dataset.text.indexOf(query) !== -1;
+                    var visible = matchTag && matchQuery;
+                    card.style.display = visible ? '' : 'none';
+                    if (visible) shown++;
+                });
+                empty.classList.toggle('show', shown === 0);
+            }
+
+            buttons.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    tag = btn.dataset.tag;
+                    buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+                    apply();
+                });
+            });
+
+            if (search) {
+                search.addEventListener('input', function () {
+                    query = search.value.trim().toLowerCase();
+                    apply();
+                });
+            }
+        })();
+
+        // Newsletter: swap the form for a confirmation. Wire to a real
+        // endpoint when one exists.
+        (function () {
+            var form = document.getElementById('sub');
+            if (!form) return;
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                var done = document.createElement('p');
+                done.className = 'cta__done';
+                done.textContent = "You're on the list. Talk soon.";
+                form.replaceWith(done);
+            });
+        })();
+
+        // Footer iframe auto-height (same approach as the other pages).
+        (function () {
+            var frame = document.getElementById('footerFrame');
+            if (!frame) return;
+            function resize() {
+                try {
+                    var doc = frame.contentDocument;
+                    if (doc && doc.body) frame.style.height = doc.body.scrollHeight + 'px';
+                } catch (err) { /* cross-origin, ignore */ }
+            }
+            frame.addEventListener('load', function () { resize(); setTimeout(resize, 300); });
+            window.addEventListener('resize', resize);
+        })();
+    </script>
+</body>
+
+</html>

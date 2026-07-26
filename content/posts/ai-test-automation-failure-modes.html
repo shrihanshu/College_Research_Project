@@ -1,0 +1,175 @@
+<!-- IMAGE 1: Hero | crosstecch-ai-test-automation-failure-modes-hero.webp
+     Alt: Self-healing test rebinding to the wrong element while the assertion still reports a pass
+     Shows: the false-pass mechanism in one frame, four steps left to right
+     Placement: directly below the read time, above the answer block -->
+
+<p>AI test automation breaks in five specific ways after adoption: self-healing produces a false pass, generated tests inflate the suite without raising coverage, flake detection hides root causes, maintenance shifts from scripts to models, and nobody owns the failure when the AI is wrong. Each is a post-adoption problem, not a setup problem.</p>
+<div class="callout callout--tldr"><p class="callout__label">TL;DR</p><ol>
+<li>A heal is an unreviewed change to your test. Two on one selector means unanchored</li>
+<li>Generated tests raise line coverage and leave mutation score flat</li>
+<li>Auto-retry is triage. Quarantine without an expiry date is deletion</li>
+<li>Maintenance does not shrink, it moves to whoever reviews the model</li>
+<li>Every failure above is invisible while the suite reports green</li>
+</ol></div>
+<p><strong>Self-healing tests are not a reliability feature. They are a reliability risk with good marketing.</strong></p>
+<p>That sentence will annoy some people. It should. Almost every guide to AI test automation is published by a company selling the tooling, and a vendor cannot credibly write about how its own product returns a wrong answer. The failure modes below are missing from the pages that rank here, not because they are rare, but because of who is writing.</p>
+<p>This post is for the team six months into a rollout, not the team evaluating one. No tool comparison. No section on whether AI will replace testers. It reflects how we scope <a href="https://www.crosstecch.com/services">QA and automation work</a> at CrossTecch.</p>
+<h2 id="why-ai-test-automation-fails-after-adoption-not-during-setup">Why AI test automation fails after adoption, not during setup</h2>
+<p>Every failure below shares one root cause: the model optimizes for a green suite, which was never the goal. Correctness was. The two overlap most of the time, which is what makes the gap hard to see.</p>
+<p>Pilots hide this. A small suite against a stable UI, someone watching every result, catches a wrong heal the same afternoon. Production is the opposite: large suite, weekly drift, nobody reading a passing run.</p>
+<p>Machine learning does not know your acceptance criteria. It knows the shape of your past passes. Natural language processing turns a ticket into a test case, and the test case inherits whatever ambiguity the ticket carried. The friction is widespread: Capgemini&#39;s <a href="https://www.capgemini.com/insights/research-library/world-quality-report-2025-26/" target="_blank" rel="noopener noreferrer">World Quality Report 2025-26</a> found 58% of organizations cite challenges adopting AI-powered testing tools.</p>
+<p class="callout callout--bottom"><strong>The bottom line:</strong> the pilot measured whether the tooling works. It did not measure whether anyone would notice when it stopped working.</p>
+<h2 id="failure-mode-1-self-healing-that-heals-around-a-real-bug">Failure mode 1: self-healing that heals around a real bug</h2>
+<p>Self-healing produces a false pass when it rebinds to an element that is not the one under test. The sequence is worth walking properly.</p>
+<!-- IMAGE 2: Diagram | crosstecch-ai-test-automation-failure-modes-false-pass.webp
+     Alt: Four-step sequence showing a selector change, an AI rebind to the wrong element, and an assertion that still passes
+     Shows: why a healed test can report green while the feature is broken
+     Placement: inside this H2, after the paragraph above -->
+
+<ol>
+<li>A developer renames a class, and the selector no longer resolves</li>
+<li>The healing layer scores nearby candidates and rebinds to the closest match</li>
+<li>The closest match is a different element that happens to carry similar text</li>
+<li>The assertion runs against that element and passes</li>
+</ol>
+<p>Nothing errored. The run is green. The feature is broken.</p>
+<p>Competitors call this repairing broken locators, which is accurate and incomplete. Repairing a locator is not the same as preserving an assertion. The locator is the address. The assertion is the reason you went there.</p>
+<p>The tell is repetition. Normalized heal events make it obvious, whatever your tool calls the fields:</p>
+<pre><code class="language-jsonl">{&quot;test&quot;:&quot;checkout.spec.ts:42&quot;,&quot;selector&quot;:&quot;.btn-primary&quot;,&quot;healed_to&quot;:&quot;button[data-testid=submit]&quot;,&quot;confidence&quot;:0.82,&quot;run&quot;:1841}
+{&quot;test&quot;:&quot;checkout.spec.ts:42&quot;,&quot;selector&quot;:&quot;.btn-primary&quot;,&quot;healed_to&quot;:&quot;button.cta&quot;,&quot;confidence&quot;:0.71,&quot;run&quot;:1863}
+{&quot;test&quot;:&quot;checkout.spec.ts:42&quot;,&quot;selector&quot;:&quot;.btn-primary&quot;,&quot;healed_to&quot;:&quot;a.btn-link&quot;,&quot;confidence&quot;:0.64,&quot;run&quot;:1892}
+</code></pre>
+<p>One test, one selector, three different targets, confidence falling each run. That last heal lands at 0.64, under the 0.75 floor most self-healing tools treat as the point where the model is guessing. The suite still reported green three times. Treat every heal as a warning, and gate the build:</p>
+<pre><code class="language-bash"># Fail when any single test heals more than twice across recent runs.
+jq -r &#39;.test&#39; heal-events.jsonl | sort | uniq -c \
+  | awk &#39;$1 &gt; 2 { print &quot;heal threshold exceeded:&quot;, $2; bad=1 } END { exit bad+0 }&#39;
+</code></pre>
+<p>Two is our threshold on repeat heals for the same selector. Selector and DOM changes explain only about 28% of real test failures, per practitioner data on self-healing outcomes. The rest comes from timing issues, expired sessions, and runtime errors a selector-healing layer cannot fix. Repeated heals mean the test has drifted into that second category. Pick your own threshold, but pick one below the default, which is unlimited.</p>
+<p class="callout callout--bottom"><strong>The bottom line:</strong> a heal is a change to your test, made by a machine, that nobody approved.</p>
+<h2 id="failure-mode-2-generated-tests-that-inflate-the-suite">Failure mode 2: generated tests that inflate the suite</h2>
+<p>Generated tests raise line coverage and leave behavior coverage flat. Those are different measurements and only one of them tells you anything about risk.</p>
+<p>Line coverage counts which statements executed. Behavior coverage asks whether a broken statement would have failed a test. Generation is good at the first and indifferent to the second.</p>
+<p>The cost shows up as CI minutes, longer feedback loops, and a triage queue nobody wants. Visual testing amplifies it: generated checks flag every intentional design change as a regression.</p>
+<p>Mutation score is the honest metric. Introduce deliberate faults, measure what your suite catches. One command:</p>
+<pre><code class="language-bash">npx stryker run          # JavaScript and TypeScript
+# mutmut run             # Python
+# mvn org.pitest:pitest-maven:mutationCoverage   # Java
+</code></pre>
+<pre><code>-----------|---------|----------|-----------|
+File       | % score | # killed | # survived|
+-----------|---------|----------|-----------|
+All files  |   31.14 |      412 |        911 |
+</code></pre>
+<p>Line coverage on that suite read 85%. Those 911 survived mutants are deliberate faults no test noticed.</p>
+<p class="callout callout--bottom"><strong>The bottom line:</strong> measure mutation score before you celebrate a coverage jump.</p>
+<h2 id="failure-mode-3-flake-detection-that-masks-the-root-cause">Failure mode 3: flake detection that masks the root cause</h2>
+<p>Automatic retry is triage, not repair. A quarantined test is a deleted test with extra steps.</p>
+<p>Flaky tests are usually telling you something true. A race condition, an unseeded database, a fixture leaking state between runs. Retrying discards the signal and keeps the symptom, until the same race condition surfaces in production.</p>
+<p>Flake quarantine is a reasonable tool with an unreasonable default: no expiry. Add one. The pattern below wraps whatever your runner provides and turns a quarantine into a dated commitment:</p>
+<pre><code class="language-typescript">// Quarantine carries an owner and a date. CI fails once the date passes.
+test.fixme(
+  quarantined({
+    until: &#39;2026-08-15&#39;,
+    owner: &#39;ishan&#39;,
+    reason: &#39;FLAKE-2291 race on cart hydration&#39;,
+  }),
+  &#39;checkout applies promo code&#39;,
+  async ({ page }) =&gt; { /* ... */ }
+);
+</code></pre>
+<p>Track time-to-resolution the way you track an open incident. Past the date, the test gets fixed or deleted on purpose. That is a decision rather than a drift.</p>
+<p class="callout callout--bottom"><strong>The bottom line:</strong> quarantine with no expiry date is deletion with extra steps.</p>
+<h2 id="failure-mode-4-automation-maintenance-moves-it-does-not-disappear">Failure mode 4: automation maintenance moves, it does not disappear</h2>
+<p>Automation maintenance does not go away when you adopt AI tooling. It changes shape and owner, usually without anyone deciding it should.</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Before AI</th>
+<th>After AI</th>
+<th>Who owns it now</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Selector updates</td>
+<td>Written by hand each sprint</td>
+<td>Healed automatically, reviewed rarely</td>
+<td>Nobody, until something ships broken</td>
+</tr>
+<tr>
+<td>Flake triage</td>
+<td>Investigated and fixed</td>
+<td>Auto-quarantined</td>
+<td>Nobody, the list grows</td>
+</tr>
+<tr>
+<td>Coverage review</td>
+<td>Reading tests you wrote</td>
+<td>Reading tests a model wrote</td>
+<td>One senior SDET, informally</td>
+</tr>
+<tr>
+<td>Threshold tuning</td>
+<td>Did not exist</td>
+<td>Heal confidence, retry counts, generation scope</td>
+<td>Whoever ran the setup</td>
+</tr>
+</tbody></table>
+</div>
+<p>Two rows in that table are the problem. Work that moved to &quot;nobody&quot; did not become unnecessary, it became invisible, and invisible work resurfaces as an incident. The bottom two rows landed on one person who never asked for them.</p>
+<p>CI/CD pipelines quietly absorb the rest. Generated tests and retry loops extend p95 runtime, and a test execution stage that grows from eight minutes to twenty changes how your team works, not just a metric.</p>
+<p class="callout callout--bottom"><strong>The bottom line:</strong> ask who reviews heal logs. If the answer is a pause, that is your gap.</p>
+<blockquote>
+<p><strong>Our take:</strong> AI-assisted testing earns its place on large, stable suites where selector churn is high and someone owns the review loop. One published ROI model puts a 5-engineer team on a 200-test suite at a 13-month payback, assuming 30% annual maintenance overhead. That is a long runway to carry before the tooling pays for itself. Below that range, review overhead usually exceeds the maintenance saved. Above it, the math works. The line moves with your own maintenance rate, but 200 tests is a reasonable place to start asking, not a number we invented.</p>
+</blockquote>
+<h2 id="failure-mode-5-nobody-owns-the-failure-when-the-ai-is-wrong">Failure mode 5: nobody owns the failure when the AI is wrong</h2>
+<p>Test ownership breaks down the moment a test has no author. When a handwritten test misses a bug, someone wrote it, and that person reviews what they missed. When a generated test misses a bug, the review does not happen, because there is no obvious person to do it.</p>
+<p>This is an organizational failure, not a technical one, so tooling does not fix it. Ask a manager who owns the AI-generated portion of their suite. The honest answer is often the platform team, meaning nobody in particular.</p>
+<p>The fix is unglamorous. Every generated test gets a named owner at merge time, exactly like handwritten code. Not a team, a person. Ownership that resolves to a group resolves to nobody at three in the morning.</p>
+<p class="callout callout--bottom"><strong>The bottom line:</strong> if a test has no owner, its failures have no reviewer.</p>
+<h2 id="what-most-ai-test-automation-guides-leave-out">What most AI test automation guides leave out</h2>
+<p>The gap is structural, not editorial. Every page ranking here belongs to a company selling testing tooling.</p>
+<p>Where limitations get covered, the framing is commercial: cost, training time, data quality. All true, none of it naming a mechanism by which the suite hands you a wrong answer while reporting success.</p>
+<p>The second gap is timing. Almost everything published targets the evaluation stage. Very little targets month six, when something is quietly wrong. Adoption is documented. Operation is not.</p>
+<p><a href="https://www.gartner.com" target="_blank" rel="noopener noreferrer">Gartner</a> projects 80% of enterprises will have integrated AI-augmented testing tools by 2027, up from 15% in early 2023, and published its first Magic Quadrant for the category in October 2025. The market matured faster than the operational literature did. That is the gap <a href="https://www.crosstecch.com">CrossTecch</a> writes into.</p>
+<p class="callout callout--bottom"><strong>The bottom line:</strong> the pages that rank cannot write this post, which is why it did not exist.</p>
+<h2 id="how-we-audit-an-ai-assisted-test-suite">How we audit an AI-assisted test suite</h2>
+<p>We start with four artifacts, in this order, because each one exposes a different failure mode. This is the same sequence <a href="https://www.crosstecch.com/about">our engineering team</a> runs on any suite we inherit.</p>
+<p><strong>Heal-event logs.</strong> Not the count, the distribution. Repeat heals on the same selector are the signal, usually clustered in the parts of the UI that change most.</p>
+<p><strong>Quarantine list age.</strong> A quarantine list with no dates is a list of tests you have already deleted. We look for the oldest entry first.</p>
+<p><strong>Mutation score against line coverage.</strong> The gap between them is the honest measure of what a generated suite is actually checking.</p>
+<p><strong>Ownership records.</strong> We check whether generated tests resolve to a named person. They usually do not.</p>
+<p>The output is a written picture of which failure modes are active, which artifacts are missing, and what to change first. The most common trigger for calling us is not a broken suite. It is one that has been green for a suspiciously long time.</p>
+<p class="callout callout--bottom"><strong>The bottom line:</strong> a suite that never goes red is not a healthy suite, it is an unread one.</p>
+<!-- IMAGE 3: Decision matrix | crosstecch-ai-test-automation-failure-modes-matrix.webp
+     Alt: Matrix mapping the five failure modes against suite size, showing which appear first as a suite grows
+     Shows: which failure mode to check first at a given scale
+     Placement: inside this H2, after the four artifacts -->
+
+<p><strong>Free resource: heal-log review checklist</strong>, the four checks above as a working document. <a href="/resources/heal-log-review-checklist">Get it →</a></p>
+<blockquote>
+<p>&quot;Self-healing tests are not a reliability feature. They are a reliability risk with good marketing.&quot;</p>
+</blockquote>
+<h2 id="key-takeaways">Key takeaways</h2>
+<ul>
+<li><strong>A heal is an unreviewed change to your test.</strong> Log heal events, review them weekly, and fail the build when a test crosses your threshold rather than letting it reattach indefinitely</li>
+<li><strong>Mutation score is the honest coverage metric.</strong> Line coverage tells you what ran; mutation score tells you what would have been caught</li>
+<li><strong>Quarantine needs an expiry date.</strong> Track time-to-resolution the way you track an open incident</li>
+<li><strong>Maintenance moved, it did not vanish.</strong> Find out who reviews heal logs, and whether they agreed to</li>
+<li><strong>Every generated test needs a named owner</strong>, a person rather than a team</li>
+</ul>
+<h2 id="the-suite-is-not-the-point">The suite is not the point</h2>
+<p>Five failure modes, one cause. AI test automation optimizes for a green run, which was only ever a proxy for confidence that the software works. Most of the time the proxy holds. The failures above are where it separates, and they separate quietly, which makes them expensive.</p>
+<p>None of this argues against the tooling. It argues for reading what the tooling does. Where the heal-rate threshold should sit is genuinely unsettled, and anyone quoting you a universal number has not run enough suites to know better.</p>
+<p>Start with the four artifacts above and audit the suite yourself. If you would rather have a second pair of eyes on one that has been green for a while, that is the kind of work <a href="https://www.crosstecch.com/services">we do</a>.</p>
+<h2 id="frequently-asked-questions">Frequently asked questions</h2>
+<h3 id="can-self-healing-tests-hide-real-bugs">Can self-healing tests hide real bugs?</h3>
+<p>Yes. When the healing layer rebinds a broken selector to a different element that satisfies the same assertion, the test reports a pass while the feature under test is broken.</p>
+<h3 id="is-ai-test-automation-worth-it-for-a-suite-under-200-tests">Is AI test automation worth it for a suite under 200 tests?</h3>
+<p>Usually not. Below that size the review overhead of heal logs, generated tests and threshold tuning tends to exceed the maintenance work it removes.</p>
+<h3 id="what-heal-rate-means-a-test-has-stopped-being-trustworthy">What heal rate means a test has stopped being trustworthy?</h3>
+<p>A test healed twice on the same selector is unanchored. Selector or DOM changes explain only about 28% of real test failures, so repeated heals usually signal a design problem, not routine drift. The fix belongs in the test design, not the healing layer.</p>
+<h3 id="who-owns-an-ai-generated-test-when-it-misses-a-bug">Who owns an AI-generated test when it misses a bug?</h3>
+<p>A named person, assigned at merge time. Ownership that resolves to a team resolves to nobody, which is why generated tests go unreviewed after a miss.</p>
+<h3 id="what-is-ai-test-automation">What is AI test automation?</h3>
+<p>AI test automation applies machine learning to test creation, execution and maintenance, most commonly through generated test cases, self-healing selectors and failure prediction. It does not decide what correct behavior looks like, which remains a human judgment encoded in your assertions.</p>

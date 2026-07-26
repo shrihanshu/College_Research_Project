@@ -1,0 +1,129 @@
+<style>
+    /* =================================================================
+       CrossTecch blog design system.
+       Tokens mirror index_files/hero.html and header.js so the blog reads
+       as the same product as the rest of the site.
+       ================================================================= */
+    :root {
+        --ink: #11162a;
+        --ink-2: #1a1a2e;
+        --muted: #6b7185;
+        --muted-2: #8a90a6;
+        --bg: #f4f2f7;
+        --surface: #ffffff;
+        --line: rgba(26, 26, 46, .10);
+        --line-2: rgba(26, 26, 46, .06);
+        --accent: #8b45dc;
+        --grad: linear-gradient(120deg, #fb3d64, #d440ad 40%, #8b45dc 72%, #4f61fb);
+        --shadow-sm: 0 1px 2px rgba(17, 22, 42, .04), 0 8px 24px -12px rgba(17, 22, 42, .10);
+        --shadow-lg: 0 2px 4px rgba(17, 22, 42, .04), 0 24px 56px -24px rgba(17, 22, 42, .22);
+        --radius: 20px;
+        --radius-lg: 28px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; scroll-padding-top: 110px; }
+
+    body {
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        overflow-x: clip;
+    }
+
+    img { max-width: 100%; display: block; }
+    a { color: inherit; }
+
+    /* ---------- Background wash (warm -> cool, matches hero) ---------- */
+    .wash { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+    .wash::before,
+    .wash::after {
+        content: ""; position: absolute; border-radius: 50%; filter: blur(90px);
+    }
+    .wash::before {
+        width: 55vw; height: 55vw; top: -18vw; left: -10vw;
+        background: radial-gradient(circle at 35% 35%, rgba(251, 61, 100, .20), transparent 70%);
+    }
+    .wash::after {
+        width: 60vw; height: 60vw; top: 4vw; right: -18vw;
+        background: radial-gradient(circle at 35% 35%, rgba(79, 97, 251, .18), transparent 70%);
+    }
+
+    .shell { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+    /* header.js injects a fixed pill nav; clear it. */
+    .page-top { padding-top: 132px; }
+    @media (max-width: 860px) { .page-top { padding-top: 104px; } }
+
+    /* ---------- Shared bits ---------- */
+    .eyebrow {
+        display: inline-block; font-size: 11.5px; font-weight: 800;
+        letter-spacing: 2px; text-transform: uppercase; color: var(--accent);
+        background: rgba(139, 69, 220, .08); border: 1px solid rgba(139, 69, 220, .16);
+        padding: 7px 14px; border-radius: 999px;
+    }
+
+    .grad-text {
+        background: var(--grad); -webkit-background-clip: text; background-clip: text;
+        color: transparent;
+    }
+
+    .pill {
+        display: inline-flex; align-items: center; font-size: 12px; font-weight: 700;
+        letter-spacing: .2px; color: var(--accent); background: rgba(139, 69, 220, .07);
+        border: 1px solid rgba(139, 69, 220, .14); padding: 5px 12px; border-radius: 999px;
+        white-space: nowrap;
+    }
+
+    .meta { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+    .meta .dot { width: 3px; height: 3px; border-radius: 50%; background: var(--muted-2); flex: none; }
+
+    .avatar {
+        width: 30px; height: 30px; border-radius: 50%; flex: none;
+        display: grid; place-items: center; background: var(--grad);
+        color: #fff; font-size: 12px; font-weight: 800; letter-spacing: .3px;
+    }
+
+    /* Covers are title cards: the artwork carries the headline, the logo
+       and a tag, so it must never be cropped. object-fit: contain on a
+       surface-matched background keeps every letter, whatever aspect
+       ratio the source .webp happens to have. */
+    .cover { position: relative; overflow: hidden; background: #fdfcff; }
+    .cover img { width: 100%; height: 100%; object-fit: contain; transition: transform .55s cubic-bezier(.16,1,.3,1); }
+    .cover--ph { display: grid; place-items: center; padding: 28px; text-align: center; }
+    .cover--ph::before {
+        content: ""; position: absolute; inset: 0; background: var(--grad); opacity: .10;
+    }
+    .cover--ph span {
+        position: relative; font-size: 15px; font-weight: 800; line-height: 1.35;
+        color: rgba(17, 22, 42, .55); max-width: 30ch;
+    }
+
+    .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        font-family: inherit; font-size: 14px; font-weight: 700; letter-spacing: .2px;
+        padding: 12px 24px; border-radius: 999px; border: 1px solid transparent;
+        cursor: pointer; text-decoration: none; transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+    .btn--grad { background: var(--grad); color: #fff; box-shadow: 0 10px 24px -12px rgba(139, 69, 220, .8); }
+    .btn--grad:hover { transform: translateY(-2px); box-shadow: 0 16px 32px -14px rgba(139, 69, 220, .9); }
+    .btn--ghost { background: var(--surface); color: var(--ink); border-color: var(--line); }
+    .btn--ghost:hover { border-color: rgba(139, 69, 220, .4); color: var(--accent); }
+
+    /* ---------- Reveal on scroll ---------- */
+    .rv { opacity: 0; transform: translateY(24px); transition: opacity .7s cubic-bezier(.16,1,.3,1), transform .7s cubic-bezier(.16,1,.3,1); }
+    .rv.in { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) {
+        .rv { opacity: 1; transform: none; transition: none; }
+        html { scroll-behavior: auto; }
+        .cover img { transition: none; }
+    }
+
+    /* ---------- Footer iframe ---------- */
+    .footer-frame { width: 100%; border: 0; display: block; overflow: hidden; margin-top: 40px; }
+
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+</style>

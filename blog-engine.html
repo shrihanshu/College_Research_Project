@@ -438,7 +438,10 @@
 
             <!-- Borderless Video frame (aspect-ratio matched to make sure the video fully fits) -->
             <div class="bg-[#020205] rounded-3xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.12)] border border-slate-200 relative w-full aspect-video flex items-center justify-center">
-                <video src="videos/blog2.mp4" class="w-full h-full object-contain" controls autoplay muted loop></video>
+                <video class="w-full h-full object-contain" controls autoplay muted loop playsinline preload="metadata">
+                    <source src="videos/blog2.webm" type="video/webm">
+                    <source src="videos/blog2.mp4" type="video/mp4">
+                </video>
             </div>
         </section>
 

@@ -18,6 +18,7 @@ const ejs = require('ejs');
 
 const { connectDB } = require('./config/db');
 const contactRoutes = require('./routes/contact');
+const blogRoutes = require('./routes/blog');
 const store = require('./data/store');
 
 const app = express();
@@ -82,7 +83,6 @@ async function renderPage(res, absFilePath) {
 const PAGES = {
     '/': 'index.html',
     '/about.html': 'index_files/about.ejs',
-    '/blog.html': 'blog.html',
     '/future.html': 'future.html',
     '/ContactUs.html': 'ContactUs.html',
     '/services.html': 'services.html',
@@ -141,6 +141,17 @@ Object.entries(INDEX_FILES_PAGES).forEach(([route, file]) => {
 // lives there (keeps the folder's other files reachable without a
 // dedicated route).
 app.use('/index_files', express.static(path.join(ROOT, 'index_files')));
+
+// ---------------------------------------------------------------------
+// Blog: /blog, /blog/:slug, /sitemap.xml, /rss.xml
+//
+// Rendered from the pre-built artefacts in content/, which
+// `npm run blog:build` generates from the markdown drafts. The old
+// /blog.html demo page is gone, so its URL 301s to the real index the
+// same way every other legacy .html URL does.
+// ---------------------------------------------------------------------
+app.use('/', blogRoutes);
+app.get('/blog.html', (req, res) => res.redirect(301, '/blog'));
 
 // ---------------------------------------------------------------------
 // Real backend: contact form API + persisted submissions

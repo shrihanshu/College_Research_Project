@@ -9,7 +9,11 @@
     window.__ctHeaderLoaded = true;
 
     /* base prefix: index_files/ ke andar wale pages ko ../ chahiye */
-    var B = (location.pathname.indexOf('/index_files/') !== -1) ? '../' : '';
+    // Root-absolute base for the nav's images. It used to be relative
+    // (''/'../'), which only worked at depth 0 and inside /index_files/ -
+    // any deeper URL such as /blog/<slug> resolved them against the wrong
+    // folder and 404'd. '/' is correct from every path.
+    var B = '/';
 
     /* ---------- 1) STYLES ---------- */
     var css = `

@@ -1,0 +1,106 @@
+<!-- IMAGE 1: Hero | crosstecch-self-hosted-github-actions-runners-real-cost-hero.webp
+     Alt: Timeline of GitHub's self-hosted runner fee announcement and reversal across December 16 and 17, 2025
+     Shows: the proposal, the backlash, and the reversal on a single timeline
+     Placement: directly below the read time, above the answer block -->
+
+<p>GitHub announced a $0.002 per minute charge on self-hosted runners on December 16, 2025, then postponed it the next day after backlash from users who pay for GitHub already. The fee never billed anyone. It does not follow that self-hosted runners are free. Maintenance hours, credential management, and idle capacity were costing teams money before the announcement and still are after the reversal.</p>
+<div class="callout callout--tldr"><p class="callout__label">TL;DR</p><ol>
+<li>GitHub proposed a $0.002/min self-hosted runner fee on December 16, 2025, for March 2026</li>
+<li>Community backlash was fast. GitHub postponed the charge within 24 hours</li>
+<li>GitHub-hosted runner prices still dropped up to 39% on January 1, 2026, unaffected</li>
+<li>The fee going away does not retire the maintenance and security cost questions it raised</li>
+</ol></div>
+<p>A five-minute skim of GitHub&#39;s own community discussion tells you more about the actual economics of self-hosted runners than most vendor guides do, because the objections are specific: real dollar figures, real hardware constraints, a real admission from GitHub that they got it wrong.</p>
+<p>Here is the timeline, then what it should actually change about how your team thinks about self-hosted runner cost.</p>
+<blockquote>
+<p>If your team is weighing self-hosted runners against GitHub-hosted, we can walk through the current numbers before you commit either way. <a href="https://www.crosstecch.com">Talk to CrossTecch</a>.</p>
+</blockquote>
+<h2 id="what-github-actually-announced-and-reversed">What GitHub actually announced, and reversed</h2>
+<p><a href="https://github.blog/changelog/2025-12-16-coming-soon-simpler-pricing-and-a-better-experience-for-github-actions/" target="_blank" rel="noopener noreferrer">GitHub&#39;s changelog on December 16, 2025</a> announced two changes bundled together: GitHub-hosted runner prices would drop by up to 39% starting January 1, 2026, and a new $0.002 per minute charge would apply to self-hosted runner usage on private repositories starting March 1, 2026.</p>
+<p>The reaction on <a href="https://github.com/orgs/community/discussions/182186" target="_blank" rel="noopener noreferrer">GitHub&#39;s own community discussion board</a> was immediate and specific. One frequently cited comment: &quot;We already pay for the control plane, to the tune of thousands of dollars.&quot; Volunteer maintainers and nonprofits pointed out that per-minute billing would make older, donated hardware uneconomical to keep running. Others raised the more basic question of whether per-minute billing reflected the actual cost of a control plane at all, versus a flat fee or per-job model.</p>
+<p>GitHub&#39;s response came the same day. A GitHub Community Admin posted that the self-hosted charge was being postponed &quot;to re-evaluate our approach.&quot; The admission was direct: &quot;We missed the mark with this change by not including more of you in our planning.&quot; The hosted-runner price cut went ahead as planned on January 1. The self-hosted charge did not.</p>
+<p class="callout callout--bottom"><strong>The bottom line:</strong> the fee was proposed and reversed inside 24 hours, which is unusually fast even for a company that ships changelog reversals often.</p>
+<h2 id="why-the-reversal-does-not-settle-the-cost-question">Why the reversal does not settle the cost question</h2>
+<p>$0.002 a minute was never going to be the biggest line on anyone&#39;s runner bill. It would have added roughly $100 a month at 50,000 self-hosted minutes, which is real money but rarely the number that decides whether self-hosting made sense in the first place.</p>
+<p>The objections that got the fee reversed are worth reading again, because most of them are about costs that were already there. &quot;We already pay for the control plane&quot; is an argument that self-hosting was never actually free, fee or no fee. Every self-hosted runner needs its OS patched, its GitHub Actions agent kept current, and its credentials managed so a compromised runner cannot mint long-lived tokens for anything it touches. None of that changed when GitHub backed off.</p>
+<p>A team that has never priced its own maintenance hours cannot tell whether $0.002 a minute would have been cheap or expensive relative to what it already pays in engineer time. That comparison is the actual decision, and the reversal did not make it disappear. It just removed the line item that would have forced the comparison.</p>
+<p>The rough numbers are out there if you look. A team running around 500 CI minutes a day on Kubernetes-hosted runners tends to spend something like 2 to 4 engineering hours a month on patching, disk cleanup, and log rotation alone, according to <a href="https://aloknecessary.github.io/blogs/self-hosted-runners-kubernetes/" target="_blank" rel="noopener noreferrer">one detailed cost breakdown of self-hosted Kubernetes runners</a>. That same breakdown puts general cost-effectiveness starting somewhere around 5,000 to 10,000 monthly CI minutes, and a full break-even against fixed infrastructure cost closer to 53,750 minutes a month at GitHub-hosted rates. Below the lower end of that range, the math usually does not work in self-hosting&#39;s favor at all, fee or no fee.</p>
+<p class="callout callout--bottom"><strong>The bottom line:</strong> GitHub retracted the invoice. It did not retract the labor.</p>
+<h2 id="the-real-numbers-current-and-verified">The real numbers, current and verified</h2>
+<p><a href="https://github.blog/changelog/2026-01-01-reduced-pricing-for-github-hosted-runners-usage/" target="_blank" rel="noopener noreferrer">GitHub-hosted runner rates dropped for real on January 1, 2026</a>, fee reversal or not. These are worth knowing regardless of which side of the self-hosted decision your team is on.</p>
+<div class="tbl-wrap"><table>
+<thead>
+<tr>
+<th>Runner type</th>
+<th>Rate per minute (effective Jan 1, 2026)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Linux x86</td>
+<td>$0.006</td>
+</tr>
+<tr>
+<td>Linux ARM</td>
+<td>$0.005</td>
+</tr>
+<tr>
+<td>Windows</td>
+<td>$0.010</td>
+</tr>
+<tr>
+<td>macOS</td>
+<td>$0.062</td>
+</tr>
+</tbody></table>
+</div>
+<p>These rates already include GitHub&#39;s $0.002 platform charge, which applies to GitHub-hosted usage. It does not apply to self-hosted runners, which remain billed at zero from GitHub&#39;s side. You pay only for the compute you run them on.</p>
+<p>Runner utilization is what actually decides the comparison. A self-hosted fleet sitting idle 60% of the day is paying for capacity nobody uses, regardless of what GitHub charges per minute. Spot instances are a real lever here. AWS&#39;s own best-practices guidance points to savings up to 90% versus on-demand pricing for workloads that can tolerate interruption, and most CI jobs can.</p>
+<p>Run the arithmetic on a single, common instance type and the shape of the comparison gets clearer. A <a href="https://instances.vantage.sh/aws/ec2/c5.xlarge" target="_blank" rel="noopener noreferrer">c5.xlarge</a>, a typical 4 vCPU, 8 GiB choice for CI work, runs about $0.17 an hour on-demand on AWS, or roughly $124 a month if it never stops. That is the ceiling, not a realistic number, since a real self-hosted setup with autoscaling and Spot pricing lands well under it. It is still a useful anchor: a team whose GitHub-hosted bill at the rates above already exceeds that ceiling has a real case for self-hosting on utilization grounds alone, fee or no fee.</p>
+<p class="callout callout--bottom"><strong>The bottom line:</strong> the GitHub-hosted rate is a fact you can look up. A rough self-hosted ceiling is easy to calculate too. The gap between them is where the decision actually lives.</p>
+<h2 id="the-hidden-cost-is-still-security">The hidden cost is still security</h2>
+<p>Short-lived credentials expire within about an hour, per <a href="https://aws.amazon.com/blogs/devops/best-practices-working-with-self-hosted-github-action-runners-at-scale-on-aws/" target="_blank" rel="noopener noreferrer">AWS&#39;s own guidance on securing self-hosted runners</a>. That single design choice limits blast radius more than almost anything else on this list, because a runner holding a credential valid for only 60 minutes cannot hand an attacker a standing key to your infrastructure.</p>
+<p>OIDC and short-lived credentials get treated as a security best practice, not a cost line. They are both. Getting credential scope wrong on a self-hosted runner is not just a compliance gap, it is hours of incident response and rotation work if it goes wrong, on top of whatever the exposure itself costs.</p>
+<p>Defense-in-depth is the right frame, not a single control. Runner groups scoped by trust level, ephemeral runners that do not persist state between jobs, and least-privilege IAM roles all reduce the size of the problem if one layer fails. None of them became less necessary when the per-minute fee did not happen.</p>
+<p class="callout callout--bottom"><strong>The bottom line:</strong> the fee was never the security risk. Standing credentials on a long-lived runner always were.</p>
+<h2 id="what-most-coverage-of-this-got-wrong">What most coverage of this got wrong</h2>
+<p>Coverage written in the days after the December 16 announcement, and before the December 17 reversal, is now stale by construction. Anyone still citing a March 2026 self-hosted charge as upcoming is describing a change that GitHub pulled before it ever billed a single account.</p>
+<p>Coverage written after the reversal mostly treated it as the end of the story: fee cancelled, nothing more to see. That misses what the backlash comments themselves revealed, real teams naming real control-plane costs they were already carrying. The reversal is a good outcome. It is not evidence that self-hosted runners are cost-neutral.</p>
+<p>GitHub&#39;s own decision guide on choosing between hosted and self-hosted runners is a solid general framework, but it does not connect to either the proposal or the reversal, since it was written independently of this specific pricing episode.</p>
+<p class="callout callout--bottom"><strong>The bottom line:</strong> the story most people took from this was &quot;GitHub backed down.&quot; The story worth taking is what the backlash comments actually said about cost.</p>
+<h2 id="how-we-evaluate-a-self-hosted-runner-setup">How we evaluate a self-hosted runner setup</h2>
+<p>We do not sell CI platforms or a place to run your runners, which is the reason <a href="https://www.crosstecch.com/about">our team</a> can give a stay-or-go answer without a thumb on the scale, fee or no fee.</p>
+<p>The evaluation starts with three numbers: current monthly CI minutes, hours actually spent on runner maintenance in a typical month, and any incident history tied to runner access or credentials. Those three tell you whether your setup is one the December backlash comments describe accurately, or one where self-hosting already earns its keep.</p>
+<h3 id="what-this-evaluation-looks-like">What this evaluation looks like</h3>
+<p>We run it in three steps. First, a usage and cost audit against your actual GitHub billing and infrastructure spend. Second, a security posture review of runner scoping, credential lifetime, and network isolation. Third, a cost comparison specific to your numbers against the current GitHub-hosted rates above.</p>
+<p>What the team owns at the end is a specific recommendation, not a generic one: stay self-hosted and fix what is costing you, move to GitHub-hosted at the new rates, or reconsider a managed alternative, with the math behind whichever applies.</p>
+<h3 id="who-this-is-for">Who this is for</h3>
+<p>Teams already self-hosting on private repos who have not priced their own maintenance hours against GitHub-hosted&#39;s January 2026 rates. The fee scare is over. The comparison it should have prompted usually is not.</p>
+<p>If that sounds like your team, let&#39;s talk.</p>
+<h2 id="key-takeaways">Key takeaways</h2>
+<ul>
+<li><strong>The self-hosted runner fee was proposed December 16, 2025 and postponed December 17.</strong> It never billed anyone</li>
+<li><strong>GitHub-hosted rates did drop, for real, on January 1, 2026.</strong> Linux runs $0.006/min, down from a higher pre-cut rate</li>
+<li>Price your own maintenance hours before assuming self-hosting is the cheaper option by default</li>
+<li>Short-lived credentials limit the cost of a runner compromise. They do not eliminate the need to scope access correctly</li>
+<li><strong>The backlash comments that got the fee reversed named real costs self-hosting already carries.</strong> That is the useful part of this story</li>
+</ul>
+<blockquote>
+<p>&quot;GitHub retracted the invoice. It did not retract the labor.&quot;</p>
+</blockquote>
+<h2 id="the-fee-is-gone-the-question-it-raised-is-not">The fee is gone. The question it raised is not</h2>
+<p>GitHub proposed a charge, its own users objected with specifics, and GitHub reversed course inside a day. That is a rare, fast, and honestly handled correction.</p>
+<p>It is also not the end of the cost conversation. The objections that got the fee killed, control-plane costs, maintenance hours, credential overhead, existed before December 16 and still exist now. A team that only tracked this story as &quot;GitHub backed down&quot; learned the wrong lesson.</p>
+<blockquote>
+<p>If you have not priced your own self-hosted maintenance cost against the January 2026 GitHub-hosted rates, we can run the numbers with you. <a href="https://www.crosstecch.com">Talk to CrossTecch</a>, or see our <a href="https://www.crosstecch.com/services">DevOps services</a> for the full scope.</p>
+</blockquote>
+<h2 id="frequently-asked-questions">Frequently asked questions</h2>
+<h3 id="is-github-still-charging-for-self-hosted-runners">Is GitHub still charging for self-hosted runners?</h3>
+<p>No. GitHub postponed the proposed $0.002 per minute self-hosted charge on December 17, 2025, one day after announcing it, and it never took effect.</p>
+<h3 id="how-much-do-github-hosted-runners-cost-after-the-january-2026-price-cut">How much do GitHub-hosted runners cost after the January 2026 price cut?</h3>
+<p>Linux runs $0.006 per minute, Linux ARM $0.005, Windows $0.010, and macOS $0.062, all effective January 1, 2026 and all down from the prior rates by up to 39%.</p>
+<h3 id="why-did-github-reverse-the-self-hosted-runner-charge-so-quickly">Why did GitHub reverse the self-hosted runner charge so quickly?</h3>
+<p>Users objected that they already pay substantial control-plane costs and that per-minute billing would penalize donated or older hardware. GitHub&#39;s own community team acknowledged missing the mark within a day.</p>
+<h3 id="should-we-still-evaluate-our-self-hosted-runner-costs-even-though-the-fee-is-gon">Should we still evaluate our self-hosted runner costs even though the fee is gone?</h3>
+<p>Yes. Maintenance hours, credential management, and idle capacity cost money regardless of what GitHub charges per minute, and most teams have never priced them against current GitHub-hosted rates.</p>
+<h3 id="what-is-the-difference-between-github-hosted-and-self-hosted-runners">What is the difference between GitHub-hosted and self-hosted runners?</h3>
+<p>GitHub-hosted runners are managed, ephemeral machines GitHub provisions per job. Self-hosted runners are machines you provision and maintain yourself.</p>

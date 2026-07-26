@@ -1,0 +1,257 @@
+{
+  "generatedAt": "2026-07-26T16:51:46.209Z",
+  "source": "/Users/shrihanshumishra/Blogs/drafts",
+  "includedDrafts": false,
+  "tags": [
+    {
+      "slug": "ai-testing",
+      "label": "AI Testing"
+    },
+    {
+      "slug": "ci-cd",
+      "label": "CI/CD"
+    },
+    {
+      "slug": "cost-optimization",
+      "label": "Cost Optimization"
+    },
+    {
+      "slug": "devops",
+      "label": "DevOps"
+    },
+    {
+      "slug": "github-actions",
+      "label": "GitHub Actions"
+    },
+    {
+      "slug": "qa",
+      "label": "QA"
+    },
+    {
+      "slug": "test-automation",
+      "label": "Test Automation"
+    }
+  ],
+  "posts": [
+    {
+      "slug": "ai-test-automation-failure-modes",
+      "title": "AI Test Automation Breaks: 5 Hidden Failure Modes to Avoid",
+      "description": "AI test automation fails in five specific ways after adoption. See what breaks, why vendors skip it, and how to catch each one early.",
+      "excerpt": "AI test automation breaks in five specific ways after adoption: self-healing produces a false pass, generated tests inflate the suite without raising coverage, flake detection…",
+      "date": "2026-07-25",
+      "author": "Ishan Chaturvedi",
+      "readingTime": "10 min",
+      "primaryKeyword": "ai test automation",
+      "tags": [
+        "test-automation",
+        "qa",
+        "ci-cd",
+        "ai-testing"
+      ],
+      "tagLabels": [
+        "Test Automation",
+        "QA",
+        "CI/CD",
+        "AI Testing"
+      ],
+      "category": "Test Automation",
+      "image": "crosstecch-ai-test-automation-failure-modes-hero.webp",
+      "hasImage": true,
+      "imageAlt": "Self-healing test rebinding to the wrong element while the assertion still reports a pass",
+      "words": 2503,
+      "toc": [
+        {
+          "id": "why-ai-test-automation-fails-after-adoption-not-during-setup",
+          "text": "Why AI test automation fails after adoption, not during setup",
+          "level": 2
+        },
+        {
+          "id": "failure-mode-1-self-healing-that-heals-around-a-real-bug",
+          "text": "Failure mode 1: self-healing that heals around a real bug",
+          "level": 2
+        },
+        {
+          "id": "failure-mode-2-generated-tests-that-inflate-the-suite",
+          "text": "Failure mode 2: generated tests that inflate the suite",
+          "level": 2
+        },
+        {
+          "id": "failure-mode-3-flake-detection-that-masks-the-root-cause",
+          "text": "Failure mode 3: flake detection that masks the root cause",
+          "level": 2
+        },
+        {
+          "id": "failure-mode-4-automation-maintenance-moves-it-does-not-disappear",
+          "text": "Failure mode 4: automation maintenance moves, it does not disappear",
+          "level": 2
+        },
+        {
+          "id": "failure-mode-5-nobody-owns-the-failure-when-the-ai-is-wrong",
+          "text": "Failure mode 5: nobody owns the failure when the AI is wrong",
+          "level": 2
+        },
+        {
+          "id": "what-most-ai-test-automation-guides-leave-out",
+          "text": "What most AI test automation guides leave out",
+          "level": 2
+        },
+        {
+          "id": "how-we-audit-an-ai-assisted-test-suite",
+          "text": "How we audit an AI-assisted test suite",
+          "level": 2
+        },
+        {
+          "id": "key-takeaways",
+          "text": "Key takeaways",
+          "level": 2
+        },
+        {
+          "id": "the-suite-is-not-the-point",
+          "text": "The suite is not the point",
+          "level": 2
+        },
+        {
+          "id": "frequently-asked-questions",
+          "text": "Frequently asked questions",
+          "level": 2
+        },
+        {
+          "id": "can-self-healing-tests-hide-real-bugs",
+          "text": "Can self-healing tests hide real bugs?",
+          "level": 3
+        },
+        {
+          "id": "is-ai-test-automation-worth-it-for-a-suite-under-200-tests",
+          "text": "Is AI test automation worth it for a suite under 200 tests?",
+          "level": 3
+        },
+        {
+          "id": "what-heal-rate-means-a-test-has-stopped-being-trustworthy",
+          "text": "What heal rate means a test has stopped being trustworthy?",
+          "level": 3
+        },
+        {
+          "id": "who-owns-an-ai-generated-test-when-it-misses-a-bug",
+          "text": "Who owns an AI-generated test when it misses a bug?",
+          "level": 3
+        },
+        {
+          "id": "what-is-ai-test-automation",
+          "text": "What is AI test automation?",
+          "level": 3
+        }
+      ],
+      "draft": false
+    },
+    {
+      "slug": "self-hosted-github-actions-runners-real-cost",
+      "title": "GitHub Reversed Its Self-Hosted Runner Fee. The Math Still Matters",
+      "description": "GitHub proposed a per-minute charge on self-hosted runners, then reversed it in 24 hours. The cost questions it raised did not go away with it.",
+      "excerpt": "GitHub announced a $0.002 per minute charge on self-hosted runners on December 16, 2025, then postponed it the next day after backlash from users who pay for GitHub already. The…",
+      "date": "2026-07-25",
+      "author": "Rahul",
+      "readingTime": "9 min",
+      "primaryKeyword": "github self hosted runners",
+      "tags": [
+        "github-actions",
+        "ci-cd",
+        "devops",
+        "cost-optimization"
+      ],
+      "tagLabels": [
+        "GitHub Actions",
+        "CI/CD",
+        "DevOps",
+        "Cost Optimization"
+      ],
+      "category": "GitHub Actions",
+      "image": "crosstecch-self-hosted-github-actions-runners-real-cost-hero.webp",
+      "hasImage": true,
+      "imageAlt": "Timeline of GitHub's self-hosted runner fee announcement and reversal across December 16 and 17, 2025",
+      "words": 2083,
+      "toc": [
+        {
+          "id": "what-github-actually-announced-and-reversed",
+          "text": "What GitHub actually announced, and reversed",
+          "level": 2
+        },
+        {
+          "id": "why-the-reversal-does-not-settle-the-cost-question",
+          "text": "Why the reversal does not settle the cost question",
+          "level": 2
+        },
+        {
+          "id": "the-real-numbers-current-and-verified",
+          "text": "The real numbers, current and verified",
+          "level": 2
+        },
+        {
+          "id": "the-hidden-cost-is-still-security",
+          "text": "The hidden cost is still security",
+          "level": 2
+        },
+        {
+          "id": "what-most-coverage-of-this-got-wrong",
+          "text": "What most coverage of this got wrong",
+          "level": 2
+        },
+        {
+          "id": "how-we-evaluate-a-self-hosted-runner-setup",
+          "text": "How we evaluate a self-hosted runner setup",
+          "level": 2
+        },
+        {
+          "id": "what-this-evaluation-looks-like",
+          "text": "What this evaluation looks like",
+          "level": 3
+        },
+        {
+          "id": "who-this-is-for",
+          "text": "Who this is for",
+          "level": 3
+        },
+        {
+          "id": "key-takeaways",
+          "text": "Key takeaways",
+          "level": 2
+        },
+        {
+          "id": "the-fee-is-gone-the-question-it-raised-is-not",
+          "text": "The fee is gone. The question it raised is not",
+          "level": 2
+        },
+        {
+          "id": "frequently-asked-questions",
+          "text": "Frequently asked questions",
+          "level": 2
+        },
+        {
+          "id": "is-github-still-charging-for-self-hosted-runners",
+          "text": "Is GitHub still charging for self-hosted runners?",
+          "level": 3
+        },
+        {
+          "id": "how-much-do-github-hosted-runners-cost-after-the-january-2026-price-cut",
+          "text": "How much do GitHub-hosted runners cost after the January 2026 price cut?",
+          "level": 3
+        },
+        {
+          "id": "why-did-github-reverse-the-self-hosted-runner-charge-so-quickly",
+          "text": "Why did GitHub reverse the self-hosted runner charge so quickly?",
+          "level": 3
+        },
+        {
+          "id": "should-we-still-evaluate-our-self-hosted-runner-costs-even-though-the-fee-is-gon",
+          "text": "Should we still evaluate our self-hosted runner costs even though the fee is gone?",
+          "level": 3
+        },
+        {
+          "id": "what-is-the-difference-between-github-hosted-and-self-hosted-runners",
+          "text": "What is the difference between GitHub-hosted and self-hosted runners?",
+          "level": 3
+        }
+      ],
+      "draft": false
+    }
+  ]
+}

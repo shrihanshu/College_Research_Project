@@ -10,6 +10,8 @@
           "header.js",
           "index_files/**",
           "views/**",
+          "routes/**",
+          "content/**",
           "images/**",
           "videos/**"
         ]
